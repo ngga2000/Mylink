@@ -38,6 +38,8 @@
   button:hover { background: var(--primary-hover); }
   .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
   .btn-hapus:hover { background: #dc2626; }
+  .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
+  .btn-reset:hover { background: #ea580c; }
 
   /* TABEL PRODUK */
   .produk-table-container { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
@@ -135,13 +137,11 @@
       <div>
         <label for="fontFamily">Jenis Font</label>
         <select id="fontFamily" onchange="updatePreview()">
-          <!-- Font Original & Sistem -->
           <option value="Bebas Neue" selected>Bebas Neue</option>
           <option value="Impact">Impact (Original)</option>
           <option value="Oswald">Oswald (Original)</option>
           <option value="Anton">Anton</option>
           <option value="Teko">Teko</option>
-          <!-- Font Unik & Bergaya -->
           <option value="Alfa Slab One">Alfa Slab</option>
           <option value="Black Ops One">Black Ops</option>
           <option value="Rubik Mono One">Rubik Mono</option>
@@ -149,7 +149,6 @@
           <option value="Righteous">Righteous</option>
           <option value="Permanent Marker">Permanent Marker</option>
           <option value="Lobster">Lobster</option>
-          <!-- Font Standar -->
           <option value="Montserrat">Montserrat</option>
         </select>
       </div>
@@ -218,6 +217,7 @@
     <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
 
     <button onclick="generatePDF()" style="margin-top: 15px; padding: 14px; font-size: 16px;">⬇️ Download PDF</button>
+    <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data</button>
   </div>
 
   <!-- AREA KANAN -->
@@ -238,8 +238,8 @@
     'A5': { w: 148, h: 210 }
   };
 
-  // Data Produk Awal
-  let products = [
+  // Data Default
+  const defaultProducts = [
     { nama: "REGEN", varian: "WATER MELON/ORANGE PET 300ML", hNormal: "5000", hPromo: "2900", satuan: "/Pcs" },
     { nama: "LE MINERALE", varian: "AIR MINERAL PET 1500ML", hNormal: "13600", hPromo: "11900", satuan: "/2Pcs" },
     { nama: "SEDAAP", varian: "MIE GORENG 5x91G", hNormal: "15900", hPromo: "13900", satuan: "/5Pcs" },
@@ -248,6 +248,62 @@
     { nama: "TEH GELAS", varian: "ORIGINAL 350ML", hNormal: "4000", hPromo: "2900", satuan: "/Pcs" }
   ];
 
+  let products = [];
+
+  // --- FUNGSI PENYIMPANAN OTOMATIS ---
+  function saveData() {
+    // Simpan semua pengaturan global
+    const settings = {
+      ukuranKertas: document.getElementById('ukuranKertas').value,
+      gridKolom: document.getElementById('gridKolom').value,
+      gridBaris: document.getElementById('gridBaris').value,
+      fontFamily: document.getElementById('fontFamily').value,
+      skalaTeks: document.getElementById('skalaTeks').value,
+      jarakKotak: document.getElementById('jarakKotak').value,
+      namaPromo: document.getElementById('namaPromo').value,
+      subPromo: document.getElementById('subPromo').value,
+      syarat: document.getElementById('syarat').value,
+      periode: document.getElementById('periode').value,
+      products: products
+    };
+    localStorage.setItem('promoAppData', JSON.stringify(settings));
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem('promoAppData');
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        // Terapkan pengaturan
+        document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
+        document.getElementById('gridKolom').value = data.gridKolom || '2';
+        document.getElementById('gridBaris').value = data.gridBaris || '3';
+        document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
+        document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
+        document.getElementById('jarakKotak').value = data.jarakKotak || '4';
+        document.getElementById('namaPromo').value = data.namaPromo || 'PROMO SUUEGEER!';
+        document.getElementById('subPromo').value = data.subPromo || "Hemat Bangeett...! Guuy's";
+        document.getElementById('syarat').value = data.syarat || 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
+        document.getElementById('periode').value = data.periode || '01 - 15 Desember 2026';
+        products = data.products || defaultProducts;
+      } catch (e) {
+        console.error("Gagal memuat data", e);
+        products = [...defaultProducts];
+      }
+    } else {
+      // Jika belum ada data sama sekali, pakai default
+      products = [...defaultProducts];
+    }
+  }
+
+  function resetData() {
+    if (confirm("Apakah kamu yakin ingin menghapus semua data dan memulai dari awal?")) {
+      localStorage.removeItem('promoAppData');
+      location.reload();
+    }
+  }
+
+  // --- FUNGSI TABEL & PREVIEW ---
   function renderTable() {
     const tbody = document.querySelector('#tabelProduk tbody');
     tbody.innerHTML = '';
@@ -268,12 +324,14 @@
   function updateProduct(index, field, value) {
     products[index][field] = value;
     updatePreview();
+    saveData(); // Simpan setiap kali ada perubahan
   }
 
   function tambahProduk() {
     products.push({ nama: "PRODUK BARU", varian: "VARIAN", hNormal: "", hPromo: "10000", satuan: "" });
     renderTable();
     updatePreview();
+    saveData(); // Simpan
   }
 
   function hapusProduk(index) {
@@ -284,6 +342,7 @@
     products.splice(index, 1);
     renderTable();
     updatePreview();
+    saveData(); // Simpan
   }
 
   function updatePreview() {
@@ -321,7 +380,6 @@
     for (let i = 0; i < totalKotak; i++) {
       const p = products[i] || { nama: "-", varian: "-", hNormal: "", hPromo: "0", satuan: "" };
       
-      // Logika Harga Normal Dicoret
       let hargaCoretHTML = '';
       if (p.hNormal && p.hNormal !== "") {
         hargaCoretHTML = `
@@ -331,13 +389,11 @@
         `;
       }
 
-      // Teks Satuan
       let satuanHTML = '';
       if (p.satuan && p.satuan.trim() !== "") {
         satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${p.satuan}</span>`;
       }
 
-      // Logika Harga Promo
       let nominal = p.hPromo && p.hPromo !== "0" ? formatRp(p.hPromo) : "";
       let currency = p.hPromo && p.hPromo !== "0" ? "Rp" : "";
       
@@ -383,7 +439,6 @@
     const paperType = document.getElementById('ukuranKertas').value;
     const paper = ukuranKertas[paperType];
 
-    // Pastikan semua font selesai dimuat sebelum render
     await document.fonts.ready;
 
     const originalTransform = element.style.transform;
@@ -412,11 +467,20 @@
     }
   }
 
+  // --- INISIALISASI ---
   window.onload = () => {
+    loadData(); // Muat data dari localStorage
     renderTable();
     updatePreview();
+
+    // Tambahkan event listener untuk menyimpan otomatis jika input global diubah
+    const globalInputs = ['ukuranKertas', 'gridKolom', 'gridBaris', 'fontFamily', 'skalaTeks', 'jarakKotak', 'namaPromo', 'subPromo', 'syarat', 'periode'];
+    globalInputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', saveData);
+      document.getElementById(id).addEventListener('change', saveData);
+    });
   };
 </script>
 
 </body>
-     </html>
+              </html>
