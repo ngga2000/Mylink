@@ -163,19 +163,19 @@
 
     <div class="control-group">
       <label for="namaPromo">Nama Promo</label>
-      <input type="text" id="namaPromo" value="PROMO SUUEGEER!" oninput="updatePreview()">
+      <input type="text" id="namaPromo" value="" placeholder="Contoh: PROMO SUUEGEER!" oninput="updatePreview()">
     </div>
     <div class="control-group">
       <label for="subPromo">Sub Promo</label>
-      <input type="text" id="subPromo" value="Hemat Bangeett...! Guuy's" oninput="updatePreview()">
+      <input type="text" id="subPromo" value="" placeholder="Contoh: Hemat Bangeett...! Guuy's" oninput="updatePreview()">
     </div>
     <div class="control-group">
       <label for="syarat">Syarat & Ketentuan</label>
-      <input type="text" id="syarat" value="BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*" oninput="updatePreview()">
+      <input type="text" id="syarat" value="" placeholder="Contoh: BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*" oninput="updatePreview()">
     </div>
     <div class="control-group">
       <label for="periode">Periode</label>
-      <input type="text" id="periode" value="01 - 15 Desember 2026" oninput="updatePreview()">
+      <input type="text" id="periode" value="" placeholder="Contoh: 01 - 15 Desember 2026" oninput="updatePreview()">
     </div>
 
     <hr style="border: 1px solid #eee; margin: 15px 0;">
@@ -230,13 +230,9 @@
     'A5': { w: 148, h: 210 }
   };
 
+  // MULAI DENGAN DATA KOSONG (0)
   const defaultProducts = [
-    { nama: "REGEN", varian: "WATER MELON/ORANGE PET 300ML", hNormal: "5000", hPromo: "2900", satuan: "/Pcs" },
-    { nama: "LE MINERALE", varian: "AIR MINERAL PET 1500ML", hNormal: "13600", hPromo: "11900", satuan: "/2Pcs" },
-    { nama: "SEDAAP", varian: "MIE GORENG 5x91G", hNormal: "15900", hPromo: "13900", satuan: "/5Pcs" },
-    { nama: "WALL'S", varian: "POPULAIRE CHOCO 90ML", hNormal: "", hPromo: "0", satuan: "BELI 2 GRATIS 1" },
-    { nama: "FLORIDINA", varian: "ORANGE/COCO BITZ BOTOL 350ML", hNormal: "6000", hPromo: "2900", satuan: "/Pcs" },
-    { nama: "TEH GELAS", varian: "ORIGINAL 350ML", hNormal: "4000", hPromo: "2900", satuan: "/Pcs" }
+    { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }
   ];
 
   let products = [];
@@ -264,16 +260,12 @@
       products: products
     };
     
-    // Ubah ke bentuk teks (Base64 agar aman saat di-paste)
     const textCode = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     
-    // Salin ke clipboard
     navigator.clipboard.writeText(textCode).then(() => {
       showToast("✅ Kode backup berhasil disalin! Paste ke WA/Notes.");
-      // Tampilkan juga di area paste agar bisa di-copy manual jika clipboard diblokir
       document.getElementById('pasteArea').value = textCode;
     }).catch(err => {
-      // Jika clipboard diblokir browser HP, tampilkan di area teks
       document.getElementById('pasteArea').value = textCode;
       showToast("⚠️ Clipboard diblokir. Silakan copy manual teks di kotak bawah.", true);
     });
@@ -288,30 +280,28 @@
     }
 
     try {
-      // Decode teks Base64 kembali menjadi data JSON
       const decoded = decodeURIComponent(escape(atob(code)));
       const data = JSON.parse(decoded);
 
       if (!data.products) throw new Error("Format data tidak valid");
 
-      // Kembalikan ke form
       document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
       document.getElementById('gridKolom').value = data.gridKolom || '2';
       document.getElementById('gridBaris').value = data.gridBaris || '3';
       document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
       document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
       document.getElementById('jarakKotak').value = data.jarakKotak || '4';
-      document.getElementById('namaPromo').value = data.namaPromo || 'PROMO SUUEGEER!';
-      document.getElementById('subPromo').value = data.subPromo || "Hemat Bangeett...! Guuy's";
-      document.getElementById('syarat').value = data.syarat || 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
-      document.getElementById('periode').value = data.periode || '01 - 15 Desember 2026';
+      document.getElementById('namaPromo').value = data.namaPromo || '';
+      document.getElementById('subPromo').value = data.subPromo || '';
+      document.getElementById('syarat').value = data.syarat || '';
+      document.getElementById('periode').value = data.periode || '';
       
       products = data.products;
       
       renderTable();
       updatePreview();
       showToast("✅ Data berhasil dipulihkan!");
-      document.getElementById('pasteArea').value = ""; // Bersihkan kotak
+      document.getElementById('pasteArea').value = "";
       
     } catch (err) {
       showToast("❌ Kode tidak valid atau rusak!", true);
@@ -327,10 +317,10 @@
     document.getElementById('fontFamily').value = 'Bebas Neue';
     document.getElementById('skalaTeks').value = '1.25';
     document.getElementById('jarakKotak').value = '4';
-    document.getElementById('namaPromo').value = 'PROMO SUUEGEER!';
-    document.getElementById('subPromo').value = "Hemat Bangeett...! Guuy's";
-    document.getElementById('syarat').value = 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
-    document.getElementById('periode').value = '01 - 15 Desember 2026';
+    document.getElementById('namaPromo').value = '';
+    document.getElementById('subPromo').value = '';
+    document.getElementById('syarat').value = '';
+    document.getElementById('periode').value = '';
     
     products = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
     
@@ -389,7 +379,7 @@
   }
 
   function tambahProduk() {
-    products.push({ nama: "PRODUK BARU", varian: "VARIAN", hNormal: "", hPromo: "10000", satuan: "" });
+    products.push({ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" });
     renderTable();
     updatePreview();
   }
@@ -437,7 +427,7 @@
     const totalKotak = cols * rows;
 
     for (let i = 0; i < totalKotak; i++) {
-      const p = products[i] || { nama: "-", varian: "-", hNormal: "", hPromo: "0", satuan: "" };
+      const p = products[i] || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
       
       let hargaCoretHTML = '';
       if (p.hNormal && p.hNormal !== "") {
