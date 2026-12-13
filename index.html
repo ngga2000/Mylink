@@ -38,8 +38,15 @@
   button:hover { background: var(--primary-hover); }
   .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
   .btn-hapus:hover { background: #dc2626; }
-  .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
-  .btn-reset:hover { background: #ea580c; }
+  
+  /* Tombol Project Action */
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
+  .btn-save { background: #10b981; }
+  .btn-save:hover { background: #059669; }
+  .btn-load { background: #8b5cf6; }
+  .btn-load:hover { background: #7c3aed; }
+  .btn-download-json { background: #f59e0b; font-size: 12px; grid-column: span 2; }
+  .btn-download-json:hover { background: #d97706; }
 
   /* TABEL PRODUK */
   .produk-table-container { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
@@ -216,8 +223,15 @@
     </div>
     <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
 
-    <button onclick="generatePDF()" style="margin-top: 15px; padding: 14px; font-size: 16px;">⬇️ Download PDF</button>
-    <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data</button>
+    <!-- TOMBOL PROJECT ACTIONS -->
+    <div class="action-grid">
+      <button onclick="saveProject()" class="btn-save">💾 Simpan Project</button>
+      <button onclick="loadProject()" class="btn-load">📂 Muat Project</button>
+      <button onclick="downloadJSON()" class="btn-download-json">⬇️ Download File Project (.json)</button>
+    </div>
+
+    <button onclick="generatePDF()" style="margin-top: 15px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
+    <button onclick="resetData()" style="background: #ef4444; margin-top: 5px; font-size: 12px; padding: 8px;">🗑️ Reset Semua Data</button>
   </div>
 
   <!-- AREA KANAN -->
@@ -250,10 +264,11 @@
 
   let products = [];
 
-  // --- FUNGSI PENYIMPANAN OTOMATIS ---
-  function saveData() {
-    // Simpan semua pengaturan global
-    const settings = {
+  // --- FUNGSI SIMPAN & MUAT PROJECT MANUAL ---
+  
+  // 1. Ambil semua data dari form
+  function getFormData() {
+    return {
       ukuranKertas: document.getElementById('ukuranKertas').value,
       gridKolom: document.getElementById('gridKolom').value,
       gridBaris: document.getElementById('gridBaris').value,
@@ -266,44 +281,76 @@
       periode: document.getElementById('periode').value,
       products: products
     };
-    localStorage.setItem('promoAppData', JSON.stringify(settings));
   }
 
-  function loadData() {
-    const saved = localStorage.getItem('promoAppData');
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        // Terapkan pengaturan
-        document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
-        document.getElementById('gridKolom').value = data.gridKolom || '2';
-        document.getElementById('gridBaris').value = data.gridBaris || '3';
-        document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
-        document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
-        document.getElementById('jarakKotak').value = data.jarakKotak || '4';
-        document.getElementById('namaPromo').value = data.namaPromo || 'PROMO SUUEGEER!';
-        document.getElementById('subPromo').value = data.subPromo || "Hemat Bangeett...! Guuy's";
-        document.getElementById('syarat').value = data.syarat || 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
-        document.getElementById('periode').value = data.periode || '01 - 15 Desember 2026';
-        products = data.products || defaultProducts;
-      } catch (e) {
-        console.error("Gagal memuat data", e);
-        products = [...defaultProducts];
-      }
-    } else {
-      // Jika belum ada data sama sekali, pakai default
-      products = [...defaultProducts];
+  // 2. Simpan ke browser (localStorage)
+  function saveProject() {
+    const data = getFormData();
+    localStorage.setItem('promoProjectData', JSON.stringify(data));
+    alert("✅ Project berhasil disimpan di browser ini!");
+  }
+
+  // 3. Muat dari browser (localStorage)
+  function loadProject() {
+    const saved = localStorage.getItem('promoProjectData');
+    if (!saved) {
+      alert("⚠️ Tidak ada project tersimpan di browser ini. Silakan buat dan simpan dulu.");
+      return;
     }
+    
+    try {
+      const data = JSON.parse(saved);
+      applyDataToForm(data);
+      alert("✅ Project berhasil dimuat!");
+    } catch (e) {
+      alert("❌ Gagal memuat project. Data mungkin rusak.");
+      console.error(e);
+    }
+  }
+
+  // 4. Download file .json (buat backup)
+  function downloadJSON() {
+    const data = getFormData();
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "Project_Promo.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+    alert("✅ File project berhasil didownload. Simpan file ini untuk backup.");
+  }
+
+  // 5. Terapkan data ke form
+  function applyDataToForm(data) {
+    document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
+    document.getElementById('gridKolom').value = data.gridKolom || '2';
+    document.getElementById('gridBaris').value = data.gridBaris || '3';
+    document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
+    document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
+    document.getElementById('jarakKotak').value = data.jarakKotak || '4';
+    document.getElementById('namaPromo').value = data.namaPromo || 'PROMO SUUEGEER!';
+    document.getElementById('subPromo').value = data.subPromo || "Hemat Bangeett...! Guuy's";
+    document.getElementById('syarat').value = data.syarat || 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
+    document.getElementById('periode').value = data.periode || '01 - 15 Desember 2026';
+    
+    products = data.products || [...defaultProducts];
+    renderTable();
+    updatePreview();
   }
 
   function resetData() {
-    if (confirm("Apakah kamu yakin ingin menghapus semua data dan memulai dari awal?")) {
-      localStorage.removeItem('promoAppData');
-      location.reload();
+    if (confirm("Apakah kamu yakin ingin menghapus semua data di layar dan memulai dari awal? (Project yang sudah disimpan di browser tidak akan terhapus)")) {
+      applyDataToForm({
+        ukuranKertas: 'A4', gridKolom: '2', gridBaris: '3', fontFamily: 'Bebas Neue',
+        skalaTeks: '1.25', jarakKotak: '4', namaPromo: 'PROMO SUUEGEER!',
+        subPromo: "Hemat Bangeett...! Guuy's", syarat: 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*',
+        periode: '01 - 15 Desember 2026', products: [...defaultProducts]
+      });
     }
   }
 
-  // --- FUNGSI TABEL & PREVIEW ---
+  // --- FUNGSI RENDER TABEL & PREVIEW ---
   function renderTable() {
     const tbody = document.querySelector('#tabelProduk tbody');
     tbody.innerHTML = '';
@@ -324,14 +371,12 @@
   function updateProduct(index, field, value) {
     products[index][field] = value;
     updatePreview();
-    saveData(); // Simpan setiap kali ada perubahan
   }
 
   function tambahProduk() {
     products.push({ nama: "PRODUK BARU", varian: "VARIAN", hNormal: "", hPromo: "10000", satuan: "" });
     renderTable();
     updatePreview();
-    saveData(); // Simpan
   }
 
   function hapusProduk(index) {
@@ -342,7 +387,6 @@
     products.splice(index, 1);
     renderTable();
     updatePreview();
-    saveData(); // Simpan
   }
 
   function updatePreview() {
@@ -467,20 +511,26 @@
     }
   }
 
-  // --- INISIALISASI ---
+  // --- INISIALISASI AWAL ---
   window.onload = () => {
-    loadData(); // Muat data dari localStorage
-    renderTable();
-    updatePreview();
-
-    // Tambahkan event listener untuk menyimpan otomatis jika input global diubah
-    const globalInputs = ['ukuranKertas', 'gridKolom', 'gridBaris', 'fontFamily', 'skalaTeks', 'jarakKotak', 'namaPromo', 'subPromo', 'syarat', 'periode'];
-    globalInputs.forEach(id => {
-      document.getElementById(id).addEventListener('input', saveData);
-      document.getElementById(id).addEventListener('change', saveData);
-    });
+    // Ambil data dari memori browser JIKA ada, kalau tidak pakai default
+    const saved = localStorage.getItem('promoProjectData');
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        applyDataToForm(data);
+      } catch(e) {
+        products = [...defaultProducts];
+        renderTable();
+        updatePreview();
+      }
+    } else {
+      products = [...defaultProducts];
+      renderTable();
+      updatePreview();
+    }
   };
 </script>
 
 </body>
-              </html>
+</html>
