@@ -22,18 +22,30 @@
 <style>
   :root { --primary: #2563eb; --primary-hover: #1d4ed8; --border: #cfd8e3; --bg: #eef2f7; }
   * { box-sizing: border-box; }
-  body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
-  .app-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-wrap: wrap; }
+  body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
   
-  .control-panel { background: #fff; padding: 25px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); flex: 1; min-width: 380px; max-width: 550px; overflow-y: auto; max-height: 90vh; }
+  /* TATA LETAK UTAMA */
+  .app-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-direction: column; }
+  @media (min-width: 1024px) {
+    .app-container { flex-direction: row; align-items: flex-start; }
+  }
+  
+  /* PANEL KONTROL */
+  .control-panel { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; }
+  @media (min-width: 1024px) {
+    .control-panel { flex: 1; min-width: 400px; max-width: 550px; max-height: 95vh; overflow-y: auto; padding: 25px; }
+  }
+  
   .control-panel h2 { margin-top: 0; color: #1e3a5f; font-size: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
   .control-group { margin-bottom: 12px; }
   label { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 6px 0 4px; }
-  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; }
-  .row { display: flex; gap: 10px; }
-  .row > div { flex: 1; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: inherit; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 100px; }
+  
   button { margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s; }
   button:hover { background: var(--primary-hover); }
+  
   .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
   .btn-hapus:hover { background: #dc2626; }
   
@@ -44,34 +56,67 @@
   .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
   .btn-reset:hover { background: #ea580c; }
 
-  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; }
+  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; max-width: 90%; font-size: 14px; }
   .toast.show { opacity: 1; transform: translateY(0); }
   .toast.error { background: #ef4444; }
 
-  .produk-table-container { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-  .produk-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  .produk-table th { background: #f3f4f6; padding: 6px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; }
-  .produk-table td { padding: 4px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-  .produk-table input { padding: 6px; font-size: 11px; margin-bottom: 0; }
+  /* TABEL PRODUK */
+  .produk-table-wrapper { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .produk-table { width: 100%; min-width: 500px; border-collapse: collapse; font-size: 12px; }
+  .produk-table th { background: #f3f4f6; padding: 8px 6px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; white-space: nowrap; }
+  .produk-table td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .produk-table input { padding: 8px; font-size: 12px; margin-bottom: 0; }
   
-  .preview-area { flex: 2; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); min-width: 400px; display: flex; flex-direction: column; align-items: center; overflow: auto; max-height: 90vh; }
+  /* AREA PREVIEW (DIPERBAIKI) */
+  .preview-area { background: #fff; padding: 15px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; display: flex; flex-direction: column; align-items: center; }
+  @media (min-width: 1024px) {
+    .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; }
+  }
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
   
-  .pdf-page { background: white; display: grid; padding: 0; box-sizing: border-box; border: 1px solid #ccc; transform: scale(0.6); transform-origin: top center; margin-bottom: -40%; }
+  /* WRAPPER UNTUK SCROLL */
+  .pdf-wrapper-mobile { 
+    width: 100%; 
+    display: flex; 
+    justify-content: flex-start; 
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch; 
+    padding-bottom: 20px;
+  }
+  @media (min-width: 1024px) {
+    .pdf-wrapper-mobile { justify-content: center; }
+  }
+
+  /* LEMBAR KERTAS PDF ASLI */
+  .pdf-page { 
+    background: white; 
+    display: grid; 
+    padding: 0; 
+    box-sizing: border-box; 
+    border: 1px solid #ccc; 
+    transform-origin: top left;
+    flex-shrink: 0;
+  }
+
+  /* UKURAN ZOOM UNTUK HP vs LAPTOP */
+  @media (max-width: 1023px) {
+    .pdf-page { zoom: 0.45; } /* Dikecilkan proporsional di HP */
+  }
+  @media (min-width: 1024px) {
+    .pdf-page { zoom: 0.85; } /* Ukuran pas di Laptop */
+  }
   
+  /* KARTU PROMO */
   .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
-  
   .card-header { width: 100%; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
   .promo-title { font-style: italic; line-height: 1; letter-spacing: 1px; font-weight: 900; }
   .promo-subtitle { font-style: italic; font-weight: 700; font-family: 'Montserrat', sans-serif; }
-  
   .product-name { line-height: 1; margin-top: 1mm; font-weight: 900; }
   .product-variant { font-weight: 600; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; font-family: 'Montserrat', sans-serif; }
   
   .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; position: relative; flex-wrap: wrap; }
   .currency { margin-right: 1mm; font-weight: 900; }
   .price-promo { line-height: 0.8; font-weight: 900; }
-  
   .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #333; font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; }
   .price-note { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; margin-left: 1.5mm; display: inline-block; line-height: 1; position: relative; bottom: 2px; }
 
@@ -85,6 +130,8 @@
 <div id="toast" class="toast"></div>
 
 <div class="app-container">
+  
+  <!-- PANEL KIRI (PENGATURAN) -->
   <div class="control-panel">
     <h2>🛠️ Pengaturan</h2>
     
@@ -181,15 +228,15 @@
     <hr style="border: 1px solid #eee; margin: 15px 0;">
     <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Daftar Produk (Per Kotak)</h3>
     
-    <div class="produk-table-container">
+    <div class="produk-table-wrapper">
       <table class="produk-table" id="tabelProduk">
         <thead>
           <tr>
-            <th style="width: 22%;">Produk</th>
-            <th style="width: 25%;">Varian</th>
+            <th style="width: 25%;">Produk</th>
+            <th style="width: 30%;">Varian</th>
             <th style="width: 15%;">H. Normal</th>
             <th style="width: 15%;">H. Promo</th>
-            <th style="width: 15%;">Satuan/Paket</th>
+            <th style="width: 15%;">Satuan</th>
             <th style="width: 8%;"></th>
           </tr>
         </thead>
@@ -199,7 +246,7 @@
     </div>
     <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
 
-    <!-- TOMBOL BACKUP & RESTORE (COPY-PASTE) -->
+    <!-- TOMBOL BACKUP & RESTORE -->
     <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
       <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a5f;">Backup & Pulihkan Project</h3>
       
@@ -214,12 +261,15 @@
     <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data (Mulai dari 0)</button>
   </div>
 
+  <!-- PANEL KANAN (PREVIEW) -->
   <div class="preview-area">
-    <div class="preview-title">Preview Template</div>
-    <div id="pdf-wrapper">
+    <div class="preview-title">Preview Template (Bisa Digeser)</div>
+    <!-- Wrapper untuk scroll di HP -->
+    <div class="pdf-wrapper-mobile">
       <div class="pdf-page" id="pdf-page"></div>
     </div>
   </div>
+  
 </div>
 
 <script>
@@ -230,7 +280,6 @@
     'A5': { w: 148, h: 210 }
   };
 
-  // MULAI DENGAN DATA KOSONG (0)
   const defaultProducts = [
     { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }
   ];
@@ -244,7 +293,6 @@
     setTimeout(() => { toast.className = 'toast'; }, 3000);
   }
 
-  // --- FUNGSI BACKUP (COPY TEKS) ---
   function copyBackupCode() {
     const data = {
       ukuranKertas: document.getElementById('ukuranKertas').value,
@@ -263,15 +311,14 @@
     const textCode = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     
     navigator.clipboard.writeText(textCode).then(() => {
-      showToast("✅ Kode backup berhasil disalin! Paste ke WA/Notes.");
+      showToast("✅ Kode backup berhasil disalin!");
       document.getElementById('pasteArea').value = textCode;
     }).catch(err => {
       document.getElementById('pasteArea').value = textCode;
-      showToast("⚠️ Clipboard diblokir. Silakan copy manual teks di kotak bawah.", true);
+      showToast("⚠️ Silakan copy manual teks di kotak bawah.", true);
     });
   }
 
-  // --- FUNGSI RESTORE (PASTE TEKS) ---
   function restoreFromPaste() {
     const code = document.getElementById('pasteArea').value.trim();
     if (!code) {
@@ -309,7 +356,6 @@
     }
   }
 
-  // --- FUNGSI RESET DATA KE 0 ---
   function resetData() {
     document.getElementById('ukuranKertas').value = 'A4';
     document.getElementById('gridKolom').value = '2';
@@ -489,8 +535,9 @@
 
     await document.fonts.ready;
 
-    const originalTransform = element.style.transform;
-    element.style.transform = 'scale(1)';
+    // Hapus efek zoom sementara saat mau di-render ke PDF
+    const originalZoom = element.style.zoom;
+    element.style.zoom = '1'; 
     
     try {
       const canvas = await html2canvas(element, {
@@ -500,7 +547,8 @@
         backgroundColor: '#ffffff'
       });
       
-      element.style.transform = originalTransform;
+      // Kembalikan efek zoom seperti semula
+      element.style.zoom = originalZoom;
 
       const imgData = canvas.toDataURL('image/jpeg', 1.0);
       const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
@@ -512,7 +560,7 @@
     } catch (error) {
       console.error("Gagal membuat PDF: ", error);
       showToast("❌ Gagal membuat PDF!", true);
-      element.style.transform = originalTransform;
+      element.style.zoom = originalZoom;
     }
   }
 
@@ -524,4 +572,4 @@
 </script>
 
 </body>
-</html>
+            </html>
