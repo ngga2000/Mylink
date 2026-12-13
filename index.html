@@ -67,11 +67,17 @@
   .produk-table td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
   .produk-table input { padding: 8px; font-size: 12px; margin-bottom: 0; }
   
-  /* AREA PREVIEW (DIPERBAIKI) */
+  /* AREA PREVIEW */
   .preview-area { background: #fff; padding: 15px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; display: flex; flex-direction: column; align-items: center; }
   @media (min-width: 1024px) {
     .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; }
   }
+  
+  /* NAVIGASI HALAMAN */
+  .page-nav { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; width: 100%; }
+  .page-nav button { width: auto; margin: 0; padding: 8px 15px; font-size: 13px; }
+  .page-info { font-weight: bold; font-size: 14px; color: #1e3a5f; }
+
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
   
   /* WRAPPER UNTUK SCROLL */
@@ -96,14 +102,19 @@
     border: 1px solid #ccc; 
     transform-origin: top left;
     flex-shrink: 0;
+    display: none; /* Disembunyikan secara default */
+  }
+  
+  .pdf-page.active {
+    display: grid; /* Hanya tampilkan halaman yang aktif */
   }
 
   /* UKURAN ZOOM UNTUK HP vs LAPTOP */
   @media (max-width: 1023px) {
-    .pdf-page { zoom: 0.45; } /* Dikecilkan proporsional di HP */
+    .pdf-page { zoom: 0.45; }
   }
   @media (min-width: 1024px) {
-    .pdf-page { zoom: 0.85; } /* Ukuran pas di Laptop */
+    .pdf-page { zoom: 0.85; }
   }
   
   /* KARTU PROMO */
@@ -138,7 +149,7 @@
     <div class="control-group row">
       <div>
         <label for="ukuranKertas">Kertas</label>
-        <select id="ukuranKertas" onchange="updatePreview()">
+        <select id="ukuranKertas" onchange="resetPageAndUpdate()">
           <option value="A4">A4</option>
           <option value="F4">F4 / Folio</option>
           <option value="A5">A5</option>
@@ -146,7 +157,7 @@
       </div>
       <div>
         <label for="gridKolom">Kolom</label>
-        <select id="gridKolom" onchange="updatePreview()">
+        <select id="gridKolom" onchange="resetPageAndUpdate()">
           <option value="2" selected>2</option>
           <option value="3">3</option>
           <option value="4">4</option>
@@ -154,7 +165,7 @@
       </div>
       <div>
         <label for="gridBaris">Baris</label>
-        <select id="gridBaris" onchange="updatePreview()">
+        <select id="gridBaris" onchange="resetPageAndUpdate()">
           <option value="2">2</option>
           <option value="3" selected>3</option>
           <option value="4">4</option>
@@ -263,10 +274,20 @@
 
   <!-- PANEL KANAN (PREVIEW) -->
   <div class="preview-area">
-    <div class="preview-title">Preview Template (Bisa Digeser)</div>
+    <div class="preview-title">Preview Template</div>
+    
+    <!-- NAVIGASI HALAMAN -->
+    <div class="page-nav" id="pageNav" style="display: none;">
+      <button onclick="prevPage()">⬅️ Sebelumnya</button>
+      <span class="page-info" id="pageInfo">Halaman 1 dari 1</span>
+      <button onclick="nextPage()">Berikutnya ➡️</button>
+    </div>
+
     <!-- Wrapper untuk scroll di HP -->
     <div class="pdf-wrapper-mobile">
-      <div class="pdf-page" id="pdf-page"></div>
+      <div id="pagesContainer">
+        <!-- Halaman akan di-generate ke sini oleh JS -->
+      </div>
     </div>
   </div>
   
@@ -285,12 +306,47 @@
   ];
 
   let products = [];
+  let currentPage = 1;
+  let totalPages = 1;
 
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     toast.textContent = message;
     toast.className = 'toast show' + (isError ? ' error' : '');
     setTimeout(() => { toast.className = 'toast'; }, 3000);
+  }
+
+  // FUNGSI NAVIGASI
+  function nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      updateNav();
+    }
+  }
+
+  function prevPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      updateNav();
+    }
+  }
+
+  function updateNav() {
+    document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages}`;
+    
+    // Sembunyikan semua halaman
+    document.querySelectorAll('.pdf-page').forEach((el, index) => {
+      if (index + 1 === currentPage) {
+        el.classList.add('active');
+      } else {
+        el.classList.remove('active');
+      }
+    });
+  }
+
+  function resetPageAndUpdate() {
+    currentPage = 1;
+    updatePreview();
   }
 
   function copyBackupCode() {
@@ -346,7 +402,7 @@
       products = data.products;
       
       renderTable();
-      updatePreview();
+      resetPageAndUpdate();
       showToast("✅ Data berhasil dipulihkan!");
       document.getElementById('pasteArea').value = "";
       
@@ -371,7 +427,7 @@
     products = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
     
     renderTable();
-    updatePreview();
+    resetPageAndUpdate();
     showToast("🗑️ Data berhasil dikosongkan!");
   }
 
@@ -440,21 +496,17 @@
     updatePreview();
   }
 
+  // FUNGSI UTAMA UPDATE PREVIEW (MULTI-HALAMAN)
   function updatePreview() {
     const paperType = document.getElementById('ukuranKertas').value;
     const cols = parseInt(document.getElementById('gridKolom').value);
     const rows = parseInt(document.getElementById('gridBaris').value);
     const paper = ukuranKertas[paperType];
-    const pageEl = document.getElementById('pdf-page');
+    const pagesContainer = document.getElementById('pagesContainer');
+    const pageNav = document.getElementById('pageNav');
     
     const gap = parseInt(document.getElementById('jarakKotak').value);
-
-    pageEl.style.width = paper.w + 'mm';
-    pageEl.style.height = paper.h + 'mm';
-    pageEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-    pageEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-    pageEl.style.gap = `${gap}mm`;
-    pageEl.style.padding = `${gap}mm`;
+    const slotsPerPage = cols * rows;
 
     const namaPromo = document.getElementById('namaPromo').value;
     const subPromo = document.getElementById('subPromo').value;
@@ -469,98 +521,143 @@
     let fontBase = ((paper.w / cols) / 13) * skalaTeks; 
     if (gap > 0) fontBase *= 0.95;
 
-    let pageContent = '';
-    const totalKotak = cols * rows;
+    // Hitung total halaman berdasarkan jumlah produk
+    totalPages = Math.ceil(products.length / slotsPerPage);
+    if (totalPages === 0) totalPages = 1; // Minimal 1 halaman
+    
+    if (currentPage > totalPages) currentPage = totalPages;
 
-    for (let i = 0; i < totalKotak; i++) {
-      const p = products[i] || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
+    // Tampilkan/Sembunyikan Navigasi
+    if (totalPages > 1) {
+      pageNav.style.display = 'flex';
+      document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages}`;
+    } else {
+      pageNav.style.display = 'none';
+    }
+
+    pagesContainer.innerHTML = ''; // Bersihkan halaman lama
+
+    // LOOPING UNTUK SETIAP HALAMAN
+    for (let p = 1; p <= totalPages; p++) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = `pdf-page ${p === currentPage ? 'active' : ''}`;
+      pageDiv.id = `page-${p}`;
       
-      let hargaCoretHTML = '';
-      if (p.hNormal && p.hNormal !== "") {
-        hargaCoretHTML = `
-          <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
-            ${formatRp(p.hNormal)}
+      pageDiv.style.width = paper.w + 'mm';
+      pageDiv.style.height = paper.h + 'mm';
+      pageDiv.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      pageDiv.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      pageDiv.style.gap = `${gap}mm`;
+      pageDiv.style.padding = `${gap}mm`;
+
+      let pageContent = '';
+
+      // LOOPING UNTUK SETIAP KOTAK DI HALAMAN TERSEBUT
+      for (let i = 0; i < slotsPerPage; i++) {
+        // Hitung index produk global berdasarkan halaman dan kotak
+        const globalIndex = ((p - 1) * slotsPerPage) + i;
+        const prod = products[globalIndex];
+
+        // Jika tidak ada produk, tampilkan kotak kosong
+        const prodData = prod || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
+
+        let hargaCoretHTML = '';
+        if (prodData.hNormal && prodData.hNormal !== "") {
+          hargaCoretHTML = `
+            <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
+              ${formatRp(prodData.hNormal)}
+            </div>
+          `;
+        }
+
+        let satuanHTML = '';
+        if (prodData.satuan && prodData.satuan.trim() !== "") {
+          satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${prodData.satuan}</span>`;
+        }
+
+        let nominal = prodData.hPromo && prodData.hPromo !== "0" ? formatRp(prodData.hPromo) : "";
+        let currency = prodData.hPromo && prodData.hPromo !== "0" ? "Rp" : "";
+        
+        let hargaPromoHTML = `
+          <div class="price-container">
+            <span class="currency" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2}pt">${currency}</span>
+            <span class="price-promo" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*6}pt">${nominal}</span>
+            ${satuanHTML}
+          </div>
+        `;
+
+        pageContent += `
+          <div class="promo-card">
+            <div class="card-header">
+              <div class="promo-title" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.7}pt">${namaPromo}</div>
+              <div class="promo-subtitle" style="font-size:${fontBase*1}pt">${subPromo}</div>
+            </div>
+            <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${prodData.nama}</div>
+            <div class="product-variant" style="font-size:${fontBase*1.1}pt">${prodData.varian}</div>
+            
+            <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top: auto; margin-bottom: 1mm;">
+              ${hargaCoretHTML}
+              ${hargaPromoHTML}
+            </div>
+            
+            <div class="card-footer">
+              <div class="terms" style="font-size:${fontBase*0.7}pt">${syarat}</div>
+              <div class="period" style="font-size:${fontBase*0.7}pt">PERIODE : ${periode}</div>
+            </div>
           </div>
         `;
       }
 
-      let satuanHTML = '';
-      if (p.satuan && p.satuan.trim() !== "") {
-        satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${p.satuan}</span>`;
-      }
-
-      let nominal = p.hPromo && p.hPromo !== "0" ? formatRp(p.hPromo) : "";
-      let currency = p.hPromo && p.hPromo !== "0" ? "Rp" : "";
-      
-      let hargaPromoHTML = `
-        <div class="price-container">
-          <span class="currency" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2}pt">${currency}</span>
-          <span class="price-promo" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*6}pt">${nominal}</span>
-          ${satuanHTML}
-        </div>
-      `;
-
-      const cardDiv = document.createElement('div');
-      cardDiv.className = `promo-card`;
-      
-      cardDiv.innerHTML = `
-        <div class="card-header">
-          <div class="promo-title" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.7}pt">${namaPromo}</div>
-          <div class="promo-subtitle" style="font-size:${fontBase*1}pt">${subPromo}</div>
-        </div>
-        <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${p.nama}</div>
-        <div class="product-variant" style="font-size:${fontBase*1.1}pt">${p.varian}</div>
-        
-        <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top: auto; margin-bottom: 1mm;">
-          ${hargaCoretHTML}
-          ${hargaPromoHTML}
-        </div>
-        
-        <div class="card-footer">
-          <div class="terms" style="font-size:${fontBase*0.7}pt">${syarat}</div>
-          <div class="period" style="font-size:${fontBase*0.7}pt">PERIODE : ${periode}</div>
-        </div>
-      `;
-      
-      pageContent += cardDiv.outerHTML;
+      pageDiv.innerHTML = pageContent;
+      pagesContainer.appendChild(pageDiv);
     }
-
-    pageEl.innerHTML = pageContent;
   }
 
+  // FUNGSI DOWNLOAD PDF (MULTI-HALAMAN)
   async function generatePDF() {
-    const element = document.getElementById('pdf-page');
     const paperType = document.getElementById('ukuranKertas').value;
     const paper = ukuranKertas[paperType];
 
     await document.fonts.ready;
+    showToast("⏳ Sedang memproses PDF...");
 
-    // Hapus efek zoom sementara saat mau di-render ke PDF
-    const originalZoom = element.style.zoom;
-    element.style.zoom = '1'; 
-    
     try {
-      const canvas = await html2canvas(element, {
-        scale: 3, 
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      });
-      
-      // Kembalikan efek zoom seperti semula
-      element.style.zoom = originalZoom;
-
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
       const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
-      
-      pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
+      const pageElements = document.querySelectorAll('.pdf-page');
+
+      for (let i = 0; i < pageElements.length; i++) {
+        const element = pageElements[i];
+        
+        // Trik: Tampilkan halaman yang sedang diproses, sembunyikan yang lain sementara
+        const originalClass = element.className;
+        element.style.display = 'grid';
+        element.classList.add('active'); 
+        element.style.zoom = '1'; // Reset zoom untuk kualitas cetak
+        
+        const canvas = await html2canvas(element, {
+          scale: 3, 
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff'
+        });
+        
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        
+        if (i > 0) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
+
+        // Kembalikan state
+        element.className = originalClass;
+        element.style.zoom = ''; // Kembalikan zoom CSS
+        if (i !== currentPage - 1) element.style.display = '';
+      }
+
       pdf.save(`Template_Promo_${paperType}.pdf`);
       showToast("✅ PDF berhasil didownload!");
       
     } catch (error) {
       console.error("Gagal membuat PDF: ", error);
       showToast("❌ Gagal membuat PDF!", true);
-      element.style.zoom = originalZoom;
     }
   }
 
@@ -572,4 +669,4 @@
 </script>
 
 </body>
-            </html>
+</html>
