@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pembuat Template Promo PDF - Multi Produk Pro</title>
+<title>Pembuat Template Promo PDF</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
@@ -26,12 +25,11 @@
   body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
   .app-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-wrap: wrap; }
   
-  /* PANEL KONTROL */
   .control-panel { background: #fff; padding: 25px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); flex: 1; min-width: 380px; max-width: 550px; overflow-y: auto; max-height: 90vh; }
   .control-panel h2 { margin-top: 0; color: #1e3a5f; font-size: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
   .control-group { margin-bottom: 12px; }
   label { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 6px 0 4px; }
-  input[type="text"], input[type="number"], select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; }
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
   button { margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s; }
@@ -39,29 +37,28 @@
   .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
   .btn-hapus:hover { background: #dc2626; }
   
-  /* Tombol Project Action */
-  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
-  .btn-save { background: #10b981; }
-  .btn-save:hover { background: #059669; }
-  .btn-load { background: #8b5cf6; }
-  .btn-load:hover { background: #7c3aed; }
-  .btn-download-json { background: #f59e0b; font-size: 12px; grid-column: span 2; }
-  .btn-download-json:hover { background: #d97706; }
+  .btn-copy { background: #8b5cf6; margin-top: 15px; }
+  .btn-copy:hover { background: #7c3aed; }
+  .btn-paste { background: #10b981; }
+  .btn-paste:hover { background: #059669; }
+  .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
+  .btn-reset:hover { background: #ea580c; }
 
-  /* TABEL PRODUK */
+  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: #ef4444; }
+
   .produk-table-container { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
   .produk-table { width: 100%; border-collapse: collapse; font-size: 11px; }
   .produk-table th { background: #f3f4f6; padding: 6px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; }
   .produk-table td { padding: 4px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
   .produk-table input { padding: 6px; font-size: 11px; margin-bottom: 0; }
   
-  /* AREA PREVIEW */
   .preview-area { flex: 2; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); min-width: 400px; display: flex; flex-direction: column; align-items: center; overflow: auto; max-height: 90vh; }
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
   
   .pdf-page { background: white; display: grid; padding: 0; box-sizing: border-box; border: 1px solid #ccc; transform: scale(0.6); transform-origin: top center; margin-bottom: -40%; }
   
-  /* Kartu Promo */
   .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
   
   .card-header { width: 100%; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
@@ -71,33 +68,12 @@
   .product-name { line-height: 1; margin-top: 1mm; font-weight: 900; }
   .product-variant { font-weight: 600; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; font-family: 'Montserrat', sans-serif; }
   
-  /* Kontainer Harga */
   .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; position: relative; flex-wrap: wrap; }
   .currency { margin-right: 1mm; font-weight: 900; }
   .price-promo { line-height: 0.8; font-weight: 900; }
   
-  /* Style Harga Coret */
-  .price-normal-strike { 
-    text-decoration: line-through; 
-    text-decoration-thickness: 3px;
-    color: #333; 
-    font-weight: 900; 
-    line-height: 1;
-    display: block;
-    margin-bottom: 1mm;
-  }
-  
-  /* Style Teks Tambahan (Satuan/Paket) */
-  .price-note { 
-    font-family: 'Montserrat', sans-serif; 
-    font-weight: 900; 
-    font-style: italic; 
-    margin-left: 1.5mm; 
-    display: inline-block; 
-    line-height: 1; 
-    position: relative;
-    bottom: 2px;
-  }
+  .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #333; font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; }
+  .price-note { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; margin-left: 1.5mm; display: inline-block; line-height: 1; position: relative; bottom: 2px; }
 
   .card-footer { width: 100%; font-weight: 700; margin-top: auto; font-family: 'Montserrat', sans-serif; }
   .terms { text-transform: uppercase; margin-bottom: 1mm; }
@@ -106,8 +82,9 @@
 </head>
 <body>
 
+<div id="toast" class="toast"></div>
+
 <div class="app-container">
-  <!-- PANEL KIRI -->
   <div class="control-panel">
     <h2>🛠️ Pengaturan</h2>
     
@@ -216,25 +193,27 @@
             <th style="width: 8%;"></th>
           </tr>
         </thead>
-        <tbody>
-          <!-- Baris produk akan di-generate JS -->
+        <tbody id="tbodyProduk">
         </tbody>
       </table>
     </div>
     <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
 
-    <!-- TOMBOL PROJECT ACTIONS -->
-    <div class="action-grid">
-      <button onclick="saveProject()" class="btn-save">💾 Simpan Project</button>
-      <button onclick="loadProject()" class="btn-load">📂 Muat Project</button>
-      <button onclick="downloadJSON()" class="btn-download-json">⬇️ Download File Project (.json)</button>
+    <!-- TOMBOL BACKUP & RESTORE (COPY-PASTE) -->
+    <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
+      <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a5f;">Backup & Pulihkan Project</h3>
+      
+      <button onclick="copyBackupCode()" class="btn-copy">📋 Backup Data (Copy Teks)</button>
+      
+      <label for="pasteArea" style="margin-top: 15px;">Pulihkan Data (Paste di sini):</label>
+      <textarea id="pasteArea" rows="3" placeholder="Tempel kode backup di sini..."></textarea>
+      <button onclick="restoreFromPaste()" class="btn-paste">🔄 Pulihkan Data (Paste)</button>
     </div>
 
-    <button onclick="generatePDF()" style="margin-top: 15px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
-    <button onclick="resetData()" style="background: #ef4444; margin-top: 5px; font-size: 12px; padding: 8px;">🗑️ Reset Semua Data</button>
+    <button onclick="generatePDF()" style="margin-top: 20px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
+    <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data (Mulai dari 0)</button>
   </div>
 
-  <!-- AREA KANAN -->
   <div class="preview-area">
     <div class="preview-title">Preview Template</div>
     <div id="pdf-wrapper">
@@ -245,14 +224,12 @@
 
 <script>
   const { jsPDF } = window.jspdf;
-
   const ukuranKertas = {
     'A4': { w: 210, h: 297 },
     'F4': { w: 215, h: 330 },
     'A5': { w: 148, h: 210 }
   };
 
-  // Data Default
   const defaultProducts = [
     { nama: "REGEN", varian: "WATER MELON/ORANGE PET 300ML", hNormal: "5000", hPromo: "2900", satuan: "/Pcs" },
     { nama: "LE MINERALE", varian: "AIR MINERAL PET 1500ML", hNormal: "13600", hPromo: "11900", satuan: "/2Pcs" },
@@ -264,11 +241,16 @@
 
   let products = [];
 
-  // --- FUNGSI SIMPAN & MUAT PROJECT MANUAL ---
-  
-  // 1. Ambil semua data dari form
-  function getFormData() {
-    return {
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => { toast.className = 'toast'; }, 3000);
+  }
+
+  // --- FUNGSI BACKUP (COPY TEKS) ---
+  function copyBackupCode() {
+    const data = {
       ukuranKertas: document.getElementById('ukuranKertas').value,
       gridKolom: document.getElementById('gridKolom').value,
       gridBaris: document.getElementById('gridBaris').value,
@@ -281,96 +263,129 @@
       periode: document.getElementById('periode').value,
       products: products
     };
-  }
-
-  // 2. Simpan ke browser (localStorage)
-  function saveProject() {
-    const data = getFormData();
-    localStorage.setItem('promoProjectData', JSON.stringify(data));
-    alert("✅ Project berhasil disimpan di browser ini!");
-  }
-
-  // 3. Muat dari browser (localStorage)
-  function loadProject() {
-    const saved = localStorage.getItem('promoProjectData');
-    if (!saved) {
-      alert("⚠️ Tidak ada project tersimpan di browser ini. Silakan buat dan simpan dulu.");
-      return;
-    }
     
-    try {
-      const data = JSON.parse(saved);
-      applyDataToForm(data);
-      alert("✅ Project berhasil dimuat!");
-    } catch (e) {
-      alert("❌ Gagal memuat project. Data mungkin rusak.");
-      console.error(e);
-    }
-  }
-
-  // 4. Download file .json (buat backup)
-  function downloadJSON() {
-    const data = getFormData();
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
-    const downloadAnchorNode = document.createElement('a');
-    downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "Project_Promo.json");
-    document.body.appendChild(downloadAnchorNode);
-    downloadAnchorNode.click();
-    downloadAnchorNode.remove();
-    alert("✅ File project berhasil didownload. Simpan file ini untuk backup.");
-  }
-
-  // 5. Terapkan data ke form
-  function applyDataToForm(data) {
-    document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
-    document.getElementById('gridKolom').value = data.gridKolom || '2';
-    document.getElementById('gridBaris').value = data.gridBaris || '3';
-    document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
-    document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
-    document.getElementById('jarakKotak').value = data.jarakKotak || '4';
-    document.getElementById('namaPromo').value = data.namaPromo || 'PROMO SUUEGEER!';
-    document.getElementById('subPromo').value = data.subPromo || "Hemat Bangeett...! Guuy's";
-    document.getElementById('syarat').value = data.syarat || 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
-    document.getElementById('periode').value = data.periode || '01 - 15 Desember 2026';
+    // Ubah ke bentuk teks (Base64 agar aman saat di-paste)
+    const textCode = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     
-    products = data.products || [...defaultProducts];
-    renderTable();
-    updatePreview();
-  }
-
-  function resetData() {
-    if (confirm("Apakah kamu yakin ingin menghapus semua data di layar dan memulai dari awal? (Project yang sudah disimpan di browser tidak akan terhapus)")) {
-      applyDataToForm({
-        ukuranKertas: 'A4', gridKolom: '2', gridBaris: '3', fontFamily: 'Bebas Neue',
-        skalaTeks: '1.25', jarakKotak: '4', namaPromo: 'PROMO SUUEGEER!',
-        subPromo: "Hemat Bangeett...! Guuy's", syarat: 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*',
-        periode: '01 - 15 Desember 2026', products: [...defaultProducts]
-      });
-    }
-  }
-
-  // --- FUNGSI RENDER TABEL & PREVIEW ---
-  function renderTable() {
-    const tbody = document.querySelector('#tabelProduk tbody');
-    tbody.innerHTML = '';
-    products.forEach((p, index) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><input type="text" value="${p.nama}" oninput="updateProduct(${index}, 'nama', this.value)"></td>
-        <td><input type="text" value="${p.varian}" oninput="updateProduct(${index}, 'varian', this.value)"></td>
-        <td><input type="number" value="${p.hNormal}" oninput="updateProduct(${index}, 'hNormal', this.value)"></td>
-        <td><input type="number" value="${p.hPromo}" oninput="updateProduct(${index}, 'hPromo', this.value)"></td>
-        <td><input type="text" value="${p.satuan}" oninput="updateProduct(${index}, 'satuan', this.value)" placeholder="/Pcs"></td>
-        <td><button class="btn-hapus" onclick="hapusProduk(${index})">X</button></td>
-      `;
-      tbody.appendChild(tr);
+    // Salin ke clipboard
+    navigator.clipboard.writeText(textCode).then(() => {
+      showToast("✅ Kode backup berhasil disalin! Paste ke WA/Notes.");
+      // Tampilkan juga di area paste agar bisa di-copy manual jika clipboard diblokir
+      document.getElementById('pasteArea').value = textCode;
+    }).catch(err => {
+      // Jika clipboard diblokir browser HP, tampilkan di area teks
+      document.getElementById('pasteArea').value = textCode;
+      showToast("⚠️ Clipboard diblokir. Silakan copy manual teks di kotak bawah.", true);
     });
   }
 
-  function updateProduct(index, field, value) {
-    products[index][field] = value;
+  // --- FUNGSI RESTORE (PASTE TEKS) ---
+  function restoreFromPaste() {
+    const code = document.getElementById('pasteArea').value.trim();
+    if (!code) {
+      showToast("⚠️ Kotak paste masih kosong!", true);
+      return;
+    }
+
+    try {
+      // Decode teks Base64 kembali menjadi data JSON
+      const decoded = decodeURIComponent(escape(atob(code)));
+      const data = JSON.parse(decoded);
+
+      if (!data.products) throw new Error("Format data tidak valid");
+
+      // Kembalikan ke form
+      document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
+      document.getElementById('gridKolom').value = data.gridKolom || '2';
+      document.getElementById('gridBaris').value = data.gridBaris || '3';
+      document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
+      document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
+      document.getElementById('jarakKotak').value = data.jarakKotak || '4';
+      document.getElementById('namaPromo').value = data.namaPromo || 'PROMO SUUEGEER!';
+      document.getElementById('subPromo').value = data.subPromo || "Hemat Bangeett...! Guuy's";
+      document.getElementById('syarat').value = data.syarat || 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
+      document.getElementById('periode').value = data.periode || '01 - 15 Desember 2026';
+      
+      products = data.products;
+      
+      renderTable();
+      updatePreview();
+      showToast("✅ Data berhasil dipulihkan!");
+      document.getElementById('pasteArea').value = ""; // Bersihkan kotak
+      
+    } catch (err) {
+      showToast("❌ Kode tidak valid atau rusak!", true);
+      console.error(err);
+    }
+  }
+
+  // --- FUNGSI RESET DATA KE 0 ---
+  function resetData() {
+    document.getElementById('ukuranKertas').value = 'A4';
+    document.getElementById('gridKolom').value = '2';
+    document.getElementById('gridBaris').value = '3';
+    document.getElementById('fontFamily').value = 'Bebas Neue';
+    document.getElementById('skalaTeks').value = '1.25';
+    document.getElementById('jarakKotak').value = '4';
+    document.getElementById('namaPromo').value = 'PROMO SUUEGEER!';
+    document.getElementById('subPromo').value = "Hemat Bangeett...! Guuy's";
+    document.getElementById('syarat').value = 'BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*';
+    document.getElementById('periode').value = '01 - 15 Desember 2026';
+    
+    products = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
+    
+    renderTable();
     updatePreview();
+    showToast("🗑️ Data berhasil dikosongkan!");
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tbodyProduk');
+    tbody.innerHTML = '';
+    
+    products.forEach((p, index) => {
+      const tr = document.createElement('tr');
+      
+      const tdNama = document.createElement('td');
+      const inputNama = document.createElement('input');
+      inputNama.type = 'text'; inputNama.value = p.nama;
+      inputNama.oninput = (e) => { products[index].nama = e.target.value; updatePreview(); };
+      tdNama.appendChild(inputNama); tr.appendChild(tdNama);
+
+      const tdVarian = document.createElement('td');
+      const inputVarian = document.createElement('input');
+      inputVarian.type = 'text'; inputVarian.value = p.varian;
+      inputVarian.oninput = (e) => { products[index].varian = e.target.value; updatePreview(); };
+      tdVarian.appendChild(inputVarian); tr.appendChild(tdVarian);
+
+      const tdHNormal = document.createElement('td');
+      const inputHNormal = document.createElement('input');
+      inputHNormal.type = 'number'; inputHNormal.value = p.hNormal;
+      inputHNormal.oninput = (e) => { products[index].hNormal = e.target.value; updatePreview(); };
+      tdHNormal.appendChild(inputHNormal); tr.appendChild(tdHNormal);
+
+      const tdHPromo = document.createElement('td');
+      const inputHPromo = document.createElement('input');
+      inputHPromo.type = 'number'; inputHPromo.value = p.hPromo;
+      inputHPromo.oninput = (e) => { products[index].hPromo = e.target.value; updatePreview(); };
+      tdHPromo.appendChild(inputHPromo); tr.appendChild(tdHPromo);
+
+      const tdSatuan = document.createElement('td');
+      const inputSatuan = document.createElement('input');
+      inputSatuan.type = 'text'; inputSatuan.value = p.satuan;
+      inputSatuan.placeholder = '/Pcs';
+      inputSatuan.oninput = (e) => { products[index].satuan = e.target.value; updatePreview(); };
+      tdSatuan.appendChild(inputSatuan); tr.appendChild(tdSatuan);
+
+      const tdHapus = document.createElement('td');
+      const btnHapus = document.createElement('button');
+      btnHapus.className = 'btn-hapus';
+      btnHapus.textContent = 'X';
+      btnHapus.onclick = () => hapusProduk(index);
+      tdHapus.appendChild(btnHapus); tr.appendChild(tdHapus);
+      
+      tbody.appendChild(tr);
+    });
   }
 
   function tambahProduk() {
@@ -381,7 +396,7 @@
 
   function hapusProduk(index) {
     if (products.length <= 1) {
-      alert("Minimal harus ada 1 produk!");
+      showToast("⚠️ Minimal harus ada 1 produk!", true);
       return;
     }
     products.splice(index, 1);
@@ -478,7 +493,6 @@
   }
 
   async function generatePDF() {
-    const { jsPDF } = window.jspdf;
     const element = document.getElementById('pdf-page');
     const paperType = document.getElementById('ukuranKertas').value;
     const paper = ukuranKertas[paperType];
@@ -503,34 +517,21 @@
       
       pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
       pdf.save(`Template_Promo_${paperType}.pdf`);
+      showToast("✅ PDF berhasil didownload!");
       
     } catch (error) {
       console.error("Gagal membuat PDF: ", error);
-      alert("Terjadi kesalahan saat membuat PDF.");
+      showToast("❌ Gagal membuat PDF!", true);
       element.style.transform = originalTransform;
     }
   }
 
-  // --- INISIALISASI AWAL ---
   window.onload = () => {
-    // Ambil data dari memori browser JIKA ada, kalau tidak pakai default
-    const saved = localStorage.getItem('promoProjectData');
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        applyDataToForm(data);
-      } catch(e) {
-        products = [...defaultProducts];
-        renderTable();
-        updatePreview();
-      }
-    } else {
-      products = [...defaultProducts];
-      renderTable();
-      updatePreview();
-    }
+    products = [...defaultProducts];
+    renderTable();
+    updatePreview();
   };
 </script>
 
 </body>
-</html>
+  </html>
